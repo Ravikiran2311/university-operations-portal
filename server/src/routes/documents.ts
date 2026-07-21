@@ -1,0 +1,75 @@
+import { Router } from "express";
+import fs from "node:fs";
+import { desc, eq, and } from "drizzle-orm";
+import { db } from "../db/index.js";
+import { documents } from "../db/schema.js";
+import { requireAuth, requireEdit } from "../middleware/auth.js";
+import { documentUpload } from "../lib/upload.js";
+import { logActivity } from "../lib/activity.js";
+
+const router = Router();
+router.use(requireAuth);
+
+router.get("/", async (req, res) => {
+  const { universityId } = req.query as Record<string, string | undefined>;
+  if (!universityId) return res.status(400).json({ message: "universityId is required" });
+  const rows = await db
+    .select()
+    .from(documents)
+    .where(eq(documents.universityId, universityId))
+    .orderBy(desc(documents.uploadedAt));
+  res.json(rows);
+});
+
+router.post("/", requireEdit("documents"), documentUpload.single("file"), async (req, res) => {
+  const { universityId, batchId, name } = req.body as { universityId?: string; batchId?: string; name?: string };
+  if (!universityId || !req.file) return res.status(400).json({ message: "universityId and file are required" });
+
+  const docName = name?.trim() || req.file.originalname;
+
+  const existingVersions = await db
+    .select({ version: documents.version })
+    .from(documents)
+    .where(and(eq(documents.universityId, universityId), eq(documents.name, docName)));
+  const nextVersion = existingVersions.length
+    ? Math.max(...existingVersions.map((v) => v.version)) + 1
+    : 1;
+
+  const [row] = await db
+    .insert(documents)
+    .values({
+      universityId,
+      batchId: batchId || null,
+      name: docName,
+      filePath: req.file.path,
+      fileType: req.file.mimetype,
+      fileSize: req.file.size,
+      version: nextVersion,
+      uploadedBy: req.user!.id,
+    })
+    .returning();
+
+  await logActivity({
+    universityId,
+    action: `Document uploaded: ${docName} (v${nextVersion})`,
+    userId: req.user!.id,
+  });
+
+  res.status(201).json(row);
+});
+
+router.get("/:id/download", async (req, res) => {
+  const [row] = await db.select().from(documents).where(eq(documents.id, req.params.id)).limit(1);
+  if (!row) return res.status(404).json({ message: "Document not found" });
+  if (!fs.existsSync(row.filePath)) return res.status(404).json({ message: "File missing on disk" });
+  res.download(row.filePath, row.name);
+});
+
+router.delete("/:id", requireEdit("documents"), async (req, res) => {
+  const [row] = await db.delete(documents).where(eq(documents.id, req.params.id)).returning();
+  if (!row) return res.status(404).json({ message: "Document not found" });
+  if (fs.existsSync(row.filePath)) fs.unlinkSync(row.filePath);
+  res.json({ ok: true });
+});
+
+export default router;
