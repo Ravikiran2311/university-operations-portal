@@ -127,7 +127,6 @@ async function seedUniversities(programManagerId: string) {
           intakeMin: 120,
           intakeMax: 180,
           applicationProcess: "Online application followed by entrance test and counseling",
-          admissionStatus: year === 2026 ? "Open" : "Closed",
           registrationFee: "1500",
           hostelFee: "85000",
           transportationFee: "25000",

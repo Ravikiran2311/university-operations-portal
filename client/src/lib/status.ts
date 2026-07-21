@@ -1,13 +1,13 @@
 import type { UniversityStatus } from "@shared/validation";
 
-export const STATUS_VARIANT: Record<UniversityStatus, "success" | "neutral" | "warning"> = {
+export const STATUS_VARIANT: Record<UniversityStatus, "success" | "neutral" | "danger"> = {
   active: "success",
   inactive: "neutral",
-  onboarding: "warning",
+  closed: "danger",
 };
 
 export const STATUS_LABEL: Record<UniversityStatus, string> = {
   active: "Active",
   inactive: "Inactive",
-  onboarding: "Onboarding",
+  closed: "Closed",
 };

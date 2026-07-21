@@ -2,15 +2,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiSend, apiUpload } from "@/lib/api";
 import type { DocumentItem } from "@/types";
 
-export function useDocuments(universityId: string | undefined) {
+export function useDocuments(universityId: string | undefined, category?: string) {
   return useQuery({
-    queryKey: ["documents", universityId],
-    queryFn: () => apiGet<DocumentItem[]>(`/documents?universityId=${universityId}`),
+    queryKey: ["documents", universityId, category ?? "all"],
+    queryFn: () =>
+      apiGet<DocumentItem[]>(
+        `/documents?universityId=${universityId}${category ? `&category=${category}` : ""}`
+      ),
     enabled: !!universityId,
   });
 }
 
-export function useUploadDocument(universityId: string) {
+export function useUploadDocument(universityId: string, category?: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ file, name, batchId }: { file: File; name?: string; batchId?: string }) => {
@@ -19,6 +22,7 @@ export function useUploadDocument(universityId: string) {
       formData.append("universityId", universityId);
       if (name) formData.append("name", name);
       if (batchId) formData.append("batchId", batchId);
+      if (category) formData.append("category", category);
       return apiUpload<DocumentItem>("/documents", formData);
     },
     onSuccess: () => {

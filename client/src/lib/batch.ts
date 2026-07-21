@@ -16,7 +16,6 @@ export function batchToFormValues(batch: Batch): BatchInput {
     intakeMin: batch.intakeMin,
     intakeMax: batch.intakeMax,
     applicationProcess: batch.applicationProcess,
-    admissionStatus: batch.admissionStatus,
     registrationFee: toNumberOrNull(batch.registrationFee),
     hostelFee: toNumberOrNull(batch.hostelFee),
     transportationFee: toNumberOrNull(batch.transportationFee),

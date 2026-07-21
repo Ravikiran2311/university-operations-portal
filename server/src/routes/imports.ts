@@ -61,7 +61,6 @@ router.get("/template", requireEdit("import"), async (_req, res) => {
     intakeMin: 120,
     intakeMax: 180,
     applicationProcess: "Online application followed by entrance test",
-    admissionStatus: "Open",
     registrationFee: 1500,
     hostelFee: 85000,
     transportationFee: 25000,
@@ -158,7 +157,6 @@ const BATCH_TEXT_FIELDS = [
   "courses",
   "specializations",
   "applicationProcess",
-  "admissionStatus",
   "feeRelatedRemarks",
 ] as const;
 

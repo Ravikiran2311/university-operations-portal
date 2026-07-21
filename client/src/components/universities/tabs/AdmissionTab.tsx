@@ -7,12 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EditToggleHeader } from "@/components/universities/EditToggleHeader";
 import { Field } from "@/components/universities/Field";
 import { useCreateBatch, useUpdateBatch } from "@/features/batches";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useToast } from "@/hooks/useToast";
 import { batchToFormValues } from "@/lib/batch";
+import { formatBatchRange, getBatchStartYearOptions } from "@/lib/batchRange";
 import type { UniversityDetail } from "@/types";
 
 const EMPTY_BATCH: BatchInput = { year: new Date().getFullYear() };
@@ -25,7 +27,7 @@ export function AdmissionTab({ university }: { university: UniversityDetail }) {
   const createBatch = useCreateBatch(university.id);
   const { toast } = useToast();
 
-  const { register, handleSubmit, reset } = useForm<BatchInput>({
+  const { register, handleSubmit, watch, setValue, reset } = useForm<BatchInput>({
     resolver: zodResolver(batchInputSchema),
     defaultValues: batch ? batchToFormValues(batch) : EMPTY_BATCH,
   });
@@ -74,23 +76,33 @@ export function AdmissionTab({ university }: { university: UniversityDetail }) {
         />
 
         {!isEditing ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            <Field label="Batch Year" value={batch?.year} />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Field label="Batch" value={batch ? formatBatchRange(batch.year) : undefined} />
             <Field label="Total Intake (Min)" value={batch?.intakeMin} />
             <Field label="Total Intake (Max)" value={batch?.intakeMax} />
-            <Field label="Admission Status" value={batch?.admissionStatus} />
             <Field label="Eligibility" value={batch?.eligibility} />
             <Field label="Courses" value={batch?.courses} />
             <Field label="Specializations" value={batch?.specializations} />
-            <div className="col-span-2 sm:col-span-3">
+            <div className="col-span-1 sm:col-span-2 lg:col-span-3">
               <Field label="Application Process" value={batch?.applicationProcess} />
             </div>
           </div>
         ) : (
-          <form className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <form className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="flex flex-col gap-1.5">
-              <Label>Batch Year</Label>
-              <Input type="number" {...register("year", { valueAsNumber: true })} disabled={!!batch} />
+              <Label>Batch</Label>
+              {batch ? (
+                <Input value={formatBatchRange(batch.year)} disabled />
+              ) : (
+                <Select value={String(watch("year"))} onValueChange={(v) => setValue("year", Number(v))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {getBatchStartYearOptions().map((y) => (
+                      <SelectItem key={y} value={String(y)}>{formatBatchRange(y)}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
             <div className="flex flex-col gap-1.5">
               <Label>Total Intake (Min)</Label>
@@ -99,10 +111,6 @@ export function AdmissionTab({ university }: { university: UniversityDetail }) {
             <div className="flex flex-col gap-1.5">
               <Label>Total Intake (Max)</Label>
               <Input type="number" {...register("intakeMax", { valueAsNumber: true })} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label>Admission Status</Label>
-              <Input {...register("admissionStatus")} />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label>Eligibility</Label>
@@ -116,7 +124,7 @@ export function AdmissionTab({ university }: { university: UniversityDetail }) {
               <Label>Specializations</Label>
               <Input {...register("specializations")} />
             </div>
-            <div className="col-span-2 flex flex-col gap-1.5 sm:col-span-3">
+            <div className="col-span-1 flex flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
               <Label>Application Process</Label>
               <Textarea rows={3} {...register("applicationProcess")} />
             </div>

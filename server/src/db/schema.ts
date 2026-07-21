@@ -22,7 +22,7 @@ export const roleEnum = pgEnum("role", [
 export const universityStatusEnum = pgEnum("university_status", [
   "active",
   "inactive",
-  "onboarding",
+  "closed",
 ]);
 
 export const noteTypeEnum = pgEnum("note_type", ["internal", "meeting", "remark"]);
@@ -124,7 +124,6 @@ export const batches = pgTable("batches", {
   intakeMin: integer("intake_min"),
   intakeMax: integer("intake_max"),
   applicationProcess: text("application_process"),
-  admissionStatus: text("admission_status"),
   registrationFee: numeric("registration_fee"),
   hostelFee: numeric("hostel_fee"),
   transportationFee: numeric("transportation_fee"),
@@ -159,6 +158,9 @@ export const documents = pgTable("documents", {
     .notNull()
     .references(() => universities.id, { onDelete: "cascade" }),
   batchId: uuid("batch_id").references(() => batches.id, { onDelete: "cascade" }),
+  // null/"general" = shown in the generic Documents tab; "admission_process"
+  // = shown inline in the Admission Process tab instead.
+  category: text("category"),
   name: text("name").notNull(),
   filePath: text("file_path").notNull(),
   fileType: text("file_type").notNull(),

@@ -3,7 +3,7 @@ import { z } from "zod";
 export const ROLES = ["super_admin", "operations_admin", "program_manager", "viewer"] as const;
 export type Role = (typeof ROLES)[number];
 
-export const UNIVERSITY_STATUSES = ["active", "inactive", "onboarding"] as const;
+export const UNIVERSITY_STATUSES = ["active", "inactive", "closed"] as const;
 export type UniversityStatus = (typeof UNIVERSITY_STATUSES)[number];
 
 export const NOTE_TYPES = ["internal", "meeting", "remark"] as const;
@@ -84,7 +84,6 @@ export const batchInputSchema = z.object({
   intakeMin: z.number().int().min(0).optional().nullable(),
   intakeMax: z.number().int().min(0).optional().nullable(),
   applicationProcess: z.string().optional().nullable(),
-  admissionStatus: z.string().optional().nullable(),
   registrationFee: z.number().min(0).optional().nullable(),
   hostelFee: z.number().min(0).optional().nullable(),
   transportationFee: z.number().min(0).optional().nullable(),

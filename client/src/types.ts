@@ -23,7 +23,6 @@ export interface Batch {
   intakeMin: number | null;
   intakeMax: number | null;
   applicationProcess: string | null;
-  admissionStatus: string | null;
   registrationFee: string | null;
   hostelFee: string | null;
   transportationFee: string | null;
@@ -100,6 +99,7 @@ export interface DocumentItem {
   id: string;
   universityId: string;
   batchId: string | null;
+  category: string | null;
   name: string;
   fileType: string;
   fileSize: number;
@@ -183,5 +183,4 @@ export interface BatchListItem {
   universityName: string | null;
   year: number;
   isActive: boolean;
-  admissionStatus: string | null;
 }

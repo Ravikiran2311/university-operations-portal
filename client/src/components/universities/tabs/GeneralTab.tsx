@@ -57,7 +57,7 @@ export function GeneralTab({ university }: { university: UniversityDetail }) {
         />
 
         {!isEditing ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Field label="University Name" value={university.name} />
             <Field label="State" value={university.state} />
             <Field label="District" value={university.district} />
@@ -73,7 +73,7 @@ export function GeneralTab({ university }: { university: UniversityDetail }) {
             <Field label="University Relations ID" value={university.universityRelationsId} />
           </div>
         ) : (
-          <form className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <form className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="flex flex-col gap-1.5">
               <Label>University Name</Label>
               <Input {...register("name")} />
@@ -136,7 +136,7 @@ export function GeneralTab({ university }: { university: UniversityDetail }) {
                 <SelectContent>
                   <SelectItem value="active">Active</SelectItem>
                   <SelectItem value="inactive">Inactive</SelectItem>
-                  <SelectItem value="onboarding">Onboarding</SelectItem>
+                  <SelectItem value="closed">Closed</SelectItem>
                 </SelectContent>
               </Select>
             </div>

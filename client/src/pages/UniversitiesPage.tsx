@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Building2, Plus, Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ import { useLookup, useProgramManagers } from "@/features/settings";
 import { usePermissions } from "@/hooks/usePermissions";
 import { STATUS_LABEL, STATUS_VARIANT } from "@/lib/status";
 import { NewUniversityDialog } from "@/components/universities/NewUniversityDialog";
+import { UniversityLogo } from "@/components/universities/UniversityLogo";
 
 const ANY = "any";
 
@@ -78,7 +79,7 @@ export default function UniversitiesPage() {
             <SelectItem value={ANY}>All Statuses</SelectItem>
             <SelectItem value="active">Active</SelectItem>
             <SelectItem value="inactive">Inactive</SelectItem>
-            <SelectItem value="onboarding">Onboarding</SelectItem>
+            <SelectItem value="closed">Closed</SelectItem>
           </SelectContent>
         </Select>
 
@@ -102,9 +103,7 @@ export default function UniversitiesPage() {
               <Card className="h-full transition-shadow hover:shadow-md">
                 <CardContent className="flex flex-col gap-3 p-5">
                   <div className="flex items-center gap-3">
-                    <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-blue-50">
-                      <Building2 className="size-5 text-[var(--color-primary)]" />
-                    </div>
+                    <UniversityLogo logoUrl={u.logoUrl} />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-900">{u.name}</p>
                       <p className="text-xs text-slate-500">{u.state}</p>

@@ -35,7 +35,6 @@ router.get("/", async (req, res) => {
           universityName: universities.name,
           year: batches.year,
           isActive: batches.isActive,
-          admissionStatus: batches.admissionStatus,
         })
         .from(batches)
         .leftJoin(universities, eq(batches.universityId, universities.id))

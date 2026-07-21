@@ -30,7 +30,6 @@ export const CANONICAL_FIELDS: CanonicalField[] = [
   { key: "intakeMin", label: "Total Intake (Min)", aliases: ["total intake min", "intake min", "min intake", "minimum intake"], target: "batch" },
   { key: "intakeMax", label: "Total Intake (Max)", aliases: ["total intake max", "intake max", "max intake", "maximum intake"], target: "batch" },
   { key: "applicationProcess", label: "Application Process", aliases: ["application process"], target: "batch" },
-  { key: "admissionStatus", label: "Admission Status", aliases: ["admission status"], target: "batch" },
   { key: "registrationFee", label: "Registration Fee", aliases: ["registration fee", "reg fee", "registration fees"], target: "batch" },
   { key: "hostelFee", label: "Hostel Fee", aliases: ["hostel fee", "hostel fees"], target: "batch" },
   { key: "transportationFee", label: "Transportation Fee", aliases: ["transportation fee", "transport fee"], target: "batch" },

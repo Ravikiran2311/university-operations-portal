@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { universityInputSchema, type UniversityInput } from "@shared/validation";
@@ -9,7 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLookup, useProgramManagers } from "@/features/settings";
 import { useCreateUniversity } from "@/features/universities";
+import { apiSend } from "@/lib/api";
+import { formatBatchRange, getBatchStartYearOptions } from "@/lib/batchRange";
 import { useToast } from "@/hooks/useToast";
+
+const NO_BATCH = "none";
 
 export function NewUniversityDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { data: states } = useLookup("states");
@@ -18,6 +23,7 @@ export function NewUniversityDialog({ open, onOpenChange }: { open: boolean; onO
   const createUniversity = useCreateUniversity();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const [batchStartYear, setBatchStartYear] = useState(String(new Date().getFullYear()));
 
   const {
     register,
@@ -34,8 +40,12 @@ export function NewUniversityDialog({ open, onOpenChange }: { open: boolean; onO
   async function onSubmit(values: UniversityInput) {
     try {
       const created = await createUniversity.mutateAsync(values);
+      if (batchStartYear !== NO_BATCH) {
+        await apiSend("POST", "/batches", { year: Number(batchStartYear), universityId: created.id });
+      }
       toast({ title: "University created" });
       reset();
+      setBatchStartYear(String(new Date().getFullYear()));
       onOpenChange(false);
       navigate(`/universities/${created.id}`);
     } catch (err) {
@@ -49,8 +59,8 @@ export function NewUniversityDialog({ open, onOpenChange }: { open: boolean; onO
         <DialogHeader>
           <DialogTitle>Add University</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-2 gap-4">
-          <div className="col-span-2 flex flex-col gap-1.5">
+        <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="col-span-1 sm:col-span-2 flex flex-col gap-1.5">
             <Label htmlFor="name">University Name</Label>
             <Input id="name" {...register("name")} />
             {errors.name && <p className="text-xs text-red-600">{errors.name.message}</p>}
@@ -106,12 +116,24 @@ export function NewUniversityDialog({ open, onOpenChange }: { open: boolean; onO
               </SelectContent>
             </Select>
           </div>
-          <div className="col-span-2 flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5">
+            <Label>Admission Batch</Label>
+            <Select value={batchStartYear} onValueChange={setBatchStartYear}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_BATCH}>No batch yet</SelectItem>
+                {getBatchStartYearOptions().map((y) => (
+                  <SelectItem key={y} value={String(y)}>{formatBatchRange(y)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="col-span-1 sm:col-span-2 flex flex-col gap-1.5">
             <Label htmlFor="campusAddress">Campus Address</Label>
             <Input id="campusAddress" {...register("campusAddress")} />
           </div>
 
-          <DialogFooter className="col-span-2">
+          <DialogFooter className="col-span-1 sm:col-span-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>

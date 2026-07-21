@@ -67,13 +67,13 @@ export function ContactsTab({ university }: { university: UniversityDetail }) {
             <div key={group.title}>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{group.title}</p>
               {!isEditing ? (
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <Field label="Name" value={contacts?.[group.nameField]} />
                   <Field label="Email" value={contacts?.[group.emailField]} />
                   <Field label="Phone" value={contacts?.[group.phoneField]} />
                 </div>
               ) : (
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div className="flex flex-col gap-1.5">
                     <Label>Name</Label>
                     <Input {...register(group.nameField)} />

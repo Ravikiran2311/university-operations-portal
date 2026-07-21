@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
-import { ArrowLeft, Building2, Trash2 } from "lucide-react";
+import { ArrowLeft, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -8,15 +8,18 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUniversity, useDeleteUniversity } from "@/features/universities";
 import { usePermissions } from "@/hooks/usePermissions";
 import { STATUS_LABEL, STATUS_VARIANT } from "@/lib/status";
+import { formatBatchRange } from "@/lib/batchRange";
 import { useToast } from "@/hooks/useToast";
 import { GeneralTab } from "@/components/universities/tabs/GeneralTab";
 import { AdmissionTab } from "@/components/universities/tabs/AdmissionTab";
+import { AdmissionProcessTab } from "@/components/universities/tabs/AdmissionProcessTab";
 import { FeesTab } from "@/components/universities/tabs/FeesTab";
 import { CampusTab } from "@/components/universities/tabs/CampusTab";
 import { ContactsTab } from "@/components/universities/tabs/ContactsTab";
 import { DocumentsTab } from "@/components/universities/tabs/DocumentsTab";
 import { NotesTab } from "@/components/universities/tabs/NotesTab";
 import { ActivityTab } from "@/components/universities/tabs/ActivityTab";
+import { UniversityLogo } from "@/components/universities/UniversityLogo";
 
 export default function UniversityDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -51,9 +54,7 @@ export default function UniversityDetailPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-blue-50">
-            <Building2 className="size-6 text-[var(--color-primary)]" />
-          </div>
+          <UniversityLogo logoUrl={university.logoUrl} size="lg" />
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-semibold text-slate-900">{university.name}</h1>
@@ -74,7 +75,7 @@ export default function UniversityDetailPage() {
               <SelectTrigger className="w-32"><SelectValue placeholder="Batch" /></SelectTrigger>
               <SelectContent>
                 {university.batchYears.map((y) => (
-                  <SelectItem key={y} value={String(y)}>{y}</SelectItem>
+                  <SelectItem key={y} value={String(y)}>{formatBatchRange(y)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -88,9 +89,10 @@ export default function UniversityDetailPage() {
       </div>
 
       <Tabs defaultValue={searchParams.get("tab") ?? "general"}>
-        <TabsList className="flex-wrap">
+        <TabsList className="w-full justify-start sm:w-auto">
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="admission">Admission</TabsTrigger>
+          <TabsTrigger value="admission-process">Admission Process</TabsTrigger>
           <TabsTrigger value="fees">Fees</TabsTrigger>
           <TabsTrigger value="campus">Campus</TabsTrigger>
           <TabsTrigger value="contacts">Contacts</TabsTrigger>
@@ -101,6 +103,7 @@ export default function UniversityDetailPage() {
 
         <TabsContent value="general"><GeneralTab university={university} /></TabsContent>
         <TabsContent value="admission"><AdmissionTab university={university} /></TabsContent>
+        <TabsContent value="admission-process"><AdmissionProcessTab universityId={university.id} /></TabsContent>
         <TabsContent value="fees"><FeesTab university={university} /></TabsContent>
         <TabsContent value="campus"><CampusTab university={university} /></TabsContent>
         <TabsContent value="contacts"><ContactsTab university={university} /></TabsContent>

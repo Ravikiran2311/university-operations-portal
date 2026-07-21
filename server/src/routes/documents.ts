@@ -11,18 +11,25 @@ const router = Router();
 router.use(requireAuth);
 
 router.get("/", async (req, res) => {
-  const { universityId } = req.query as Record<string, string | undefined>;
+  const { universityId, category } = req.query as Record<string, string | undefined>;
   if (!universityId) return res.status(400).json({ message: "universityId is required" });
+  const conditions = [eq(documents.universityId, universityId)];
+  if (category) conditions.push(eq(documents.category, category));
   const rows = await db
     .select()
     .from(documents)
-    .where(eq(documents.universityId, universityId))
+    .where(and(...conditions))
     .orderBy(desc(documents.uploadedAt));
   res.json(rows);
 });
 
 router.post("/", requireEdit("documents"), documentUpload.single("file"), async (req, res) => {
-  const { universityId, batchId, name } = req.body as { universityId?: string; batchId?: string; name?: string };
+  const { universityId, batchId, name, category } = req.body as {
+    universityId?: string;
+    batchId?: string;
+    name?: string;
+    category?: string;
+  };
   if (!universityId || !req.file) return res.status(400).json({ message: "universityId and file are required" });
 
   const docName = name?.trim() || req.file.originalname;
@@ -40,6 +47,7 @@ router.post("/", requireEdit("documents"), documentUpload.single("file"), async 
     .values({
       universityId,
       batchId: batchId || null,
+      category: category || null,
       name: docName,
       filePath: req.file.path,
       fileType: req.file.mimetype,

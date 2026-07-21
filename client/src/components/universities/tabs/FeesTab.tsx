@@ -347,7 +347,7 @@ export function FeesTab({ university }: { university: UniversityDetail }) {
             isSaving={updateBatch.isPending}
           />
           {!isEditingBatch ? (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Field label="Total Academic Fees (Tuition+Upskilling)" value={batch.totalAcademicFees} />
               <Field label="Tuition Fee" value={batch.tuitionFee} />
               <Field label="Upskilling Fees" value={batch.upskillingFees} />
@@ -356,15 +356,15 @@ export function FeesTab({ university }: { university: UniversityDetail }) {
               <Field label="Hostel Fee" value={batch.hostelFee} />
               <Field label="Transportation Fee" value={batch.transportationFee} />
               <Field label="Other Fees" value={batch.otherFees} />
-              <div className="col-span-2 sm:col-span-3">
+              <div className="col-span-1 sm:col-span-2 lg:col-span-3">
                 <Field label="Scholarship Information" value={batch.scholarshipInfo} />
               </div>
-              <div className="col-span-2 sm:col-span-3">
+              <div className="col-span-1 sm:col-span-2 lg:col-span-3">
                 <Field label="Fee Related Remarks" value={batch.feeRelatedRemarks} />
               </div>
             </div>
           ) : (
-            <form className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <form className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div className="flex flex-col gap-1.5">
                 <Label>Total Academic Fees (Tuition+Upskilling)</Label>
                 <Input type="number" {...register("totalAcademicFees", { valueAsNumber: true })} />
@@ -397,11 +397,11 @@ export function FeesTab({ university }: { university: UniversityDetail }) {
                 <Label>Other Fees</Label>
                 <Input type="number" {...register("otherFees", { valueAsNumber: true })} />
               </div>
-              <div className="col-span-2 flex flex-col gap-1.5 sm:col-span-3">
+              <div className="col-span-1 flex flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
                 <Label>Scholarship Information</Label>
                 <Input {...register("scholarshipInfo")} />
               </div>
-              <div className="col-span-2 flex flex-col gap-1.5 sm:col-span-3">
+              <div className="col-span-1 flex flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
                 <Label>Fee Related Remarks</Label>
                 <Input {...register("feeRelatedRemarks")} />
               </div>
@@ -412,7 +412,7 @@ export function FeesTab({ university }: { university: UniversityDetail }) {
 
       <Card>
         <CardContent className="p-5">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-slate-900">Tuition Fee Breakdown</h2>
             {canEdit("batch") && (
               <div className="flex gap-2">

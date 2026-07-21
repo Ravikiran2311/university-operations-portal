@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAllBatches } from "@/features/batches";
+import { formatBatchRange } from "@/lib/batchRange";
 
 const ALL_YEARS = "all";
 
@@ -27,18 +28,18 @@ export default function BatchesPage() {
           <p className="text-sm text-slate-500">
             {selectedYear === ALL_YEARS
               ? "All admission batches across universities."
-              : `Universities onboarded for the ${selectedYear} batch.`}
+              : `Universities onboarded for the ${formatBatchRange(Number(selectedYear))} batch.`}
           </p>
         </div>
         <Select value={selectedYear} onValueChange={setSelectedYear}>
           <SelectTrigger className="w-40">
-            <SelectValue placeholder="Batch Year" />
+            <SelectValue placeholder="Batch" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL_YEARS}>All Years</SelectItem>
+            <SelectItem value={ALL_YEARS}>All Batches</SelectItem>
             {years.map((y) => (
               <SelectItem key={y} value={String(y)}>
-                {y}
+                {formatBatchRange(y)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -54,9 +55,8 @@ export default function BatchesPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>University</TableHead>
-                  <TableHead>Batch Year</TableHead>
+                  <TableHead>Batch</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Admission Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -70,18 +70,19 @@ export default function BatchesPage() {
                         {b.universityName}
                       </Link>
                     </TableCell>
-                    <TableCell>{b.year}</TableCell>
+                    <TableCell>{formatBatchRange(b.year)}</TableCell>
                     <TableCell>
                       <Badge variant={b.isActive ? "success" : "neutral"}>{b.isActive ? "Active" : "Inactive"}</Badge>
                     </TableCell>
-                    <TableCell>{b.admissionStatus ?? "—"}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           ) : (
             <p className="py-12 text-center text-sm text-slate-400">
-              {selectedYear === ALL_YEARS ? "No admission batches yet." : `No universities onboarded for ${selectedYear}.`}
+              {selectedYear === ALL_YEARS
+                ? "No admission batches yet."
+                : `No universities onboarded for ${formatBatchRange(Number(selectedYear))}.`}
             </p>
           )}
         </CardContent>

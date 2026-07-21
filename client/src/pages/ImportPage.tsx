@@ -98,7 +98,7 @@ export default function ImportPage() {
       ) : (
         <Card>
           <CardContent className="p-5">
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">Confirm Column Mapping</h2>
                 <p className="text-xs text-slate-500">{previewData.totalRows} rows detected. Adjust any column that was matched incorrectly.</p>
