@@ -1,5 +1,4 @@
 import { Router } from "express";
-import fs from "node:fs";
 import ExcelJS from "exceljs";
 import { desc, eq } from "drizzle-orm";
 import { db } from "../db/index.js";
@@ -187,17 +186,13 @@ router.get("/fee-matrix/template", requireEdit("batch"), async (_req, res) => {
 // used by the main Excel import.
 router.post("/fee-matrix/preview", requireEdit("batch"), importUpload.single("file"), async (req, res) => {
   if (!req.file) return res.status(400).json({ message: "A .xlsx file is required" });
-  try {
-    const result = await parseFeeMatrix(req.file.path);
-    if (result.rows.length === 0) {
-      return res.status(400).json({
-        message: "Couldn't find a fee table in this file — expected a header row with a 'Fee Components' column and 'Semester 1', 'Semester 2', ... columns.",
-      });
-    }
-    res.json(result);
-  } finally {
-    fs.unlink(req.file.path, () => {});
+  const result = await parseFeeMatrix(req.file.buffer);
+  if (result.rows.length === 0) {
+    return res.status(400).json({
+      message: "Couldn't find a fee table in this file — expected a header row with a 'Fee Components' column and 'Semester 1', 'Semester 2', ... columns.",
+    });
   }
+  res.json(result);
 });
 
 export default router;

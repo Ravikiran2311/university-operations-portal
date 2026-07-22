@@ -199,7 +199,10 @@ export const excelImports = pgTable("excel_imports", {
   id: uuid("id").primaryKey().defaultRandom(),
   uploadedBy: uuid("uploaded_by").references(() => users.id, { onDelete: "set null" }),
   fileName: text("file_name").notNull(),
-  filePath: text("file_path").notNull(),
+  // The parsed sheet, captured once at preview time — serverless functions
+  // have no shared/persistent disk, so commit can't re-read the original
+  // file later; it reads this instead.
+  parsedRows: json("parsed_rows").$type<Record<string, string | number | null>[]>().notNull().default(sql`'[]'::json`),
   status: importStatusEnum("status").notNull().default("pending"),
   rowsProcessed: integer("rows_processed").notNull().default(0),
   rowsFailed: integer("rows_failed").notNull().default(0),

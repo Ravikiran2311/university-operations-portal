@@ -21,6 +21,11 @@ const PgSession = connectPgSimple(session);
 export function createApp() {
   const app = express();
 
+  // Vercel terminates TLS at its edge and proxies to the function over HTTP —
+  // without this, Express can't tell the request was actually HTTPS, which
+  // breaks secure-cookie detection below.
+  app.set("trust proxy", 1);
+
   app.use(
     cors({
       origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173",
@@ -41,6 +46,7 @@ export function createApp() {
       saveUninitialized: false,
       cookie: {
         httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
         maxAge: 24 * 60 * 60 * 1000, // default 1 day; extended on login when rememberMe is set
         sameSite: "lax",
       },

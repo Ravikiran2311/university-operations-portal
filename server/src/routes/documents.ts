@@ -1,11 +1,11 @@
 import { Router } from "express";
-import fs from "node:fs";
 import { desc, eq, and } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { documents } from "../db/schema.js";
 import { requireAuth, requireEdit } from "../middleware/auth.js";
 import { documentUpload } from "../lib/upload.js";
 import { logActivity } from "../lib/activity.js";
+import { uploadToStorage, deleteFromStorage, getSignedDownloadUrl } from "../lib/storage.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -42,6 +42,13 @@ router.post("/", requireEdit("documents"), documentUpload.single("file"), async 
     ? Math.max(...existingVersions.map((v) => v.version)) + 1
     : 1;
 
+  const storageKey = await uploadToStorage({
+    buffer: req.file.buffer,
+    originalName: req.file.originalname,
+    contentType: req.file.mimetype,
+    folder: `${universityId}/documents`,
+  });
+
   const [row] = await db
     .insert(documents)
     .values({
@@ -49,7 +56,7 @@ router.post("/", requireEdit("documents"), documentUpload.single("file"), async 
       batchId: batchId || null,
       category: category || null,
       name: docName,
-      filePath: req.file.path,
+      filePath: storageKey,
       fileType: req.file.mimetype,
       fileSize: req.file.size,
       version: nextVersion,
@@ -69,14 +76,18 @@ router.post("/", requireEdit("documents"), documentUpload.single("file"), async 
 router.get("/:id/download", async (req, res) => {
   const [row] = await db.select().from(documents).where(eq(documents.id, req.params.id)).limit(1);
   if (!row) return res.status(404).json({ message: "Document not found" });
-  if (!fs.existsSync(row.filePath)) return res.status(404).json({ message: "File missing on disk" });
-  res.download(row.filePath, row.name);
+  try {
+    const url = await getSignedDownloadUrl(row.filePath, row.name);
+    res.redirect(url);
+  } catch {
+    res.status(404).json({ message: "File missing in storage" });
+  }
 });
 
 router.delete("/:id", requireEdit("documents"), async (req, res) => {
   const [row] = await db.delete(documents).where(eq(documents.id, req.params.id)).returning();
   if (!row) return res.status(404).json({ message: "Document not found" });
-  if (fs.existsSync(row.filePath)) fs.unlinkSync(row.filePath);
+  await deleteFromStorage(row.filePath);
   res.json({ ok: true });
 });
 

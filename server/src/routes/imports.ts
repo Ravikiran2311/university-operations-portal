@@ -1,5 +1,4 @@
 import { Router } from "express";
-import fs from "node:fs";
 import ExcelJS from "exceljs";
 import { and, desc, eq, ilike } from "drizzle-orm";
 import { db } from "../db/index.js";
@@ -18,12 +17,11 @@ router.get("/", requireRole("super_admin", "operations_admin"), async (_req, res
   res.json(rows.reverse());
 });
 
-// Removes the history entry (and its stored file, if still on disk) — this
-// does not revert any data the import already wrote, only the log record.
+// Removes the history entry — this does not revert any data the import
+// already wrote, only the log record.
 router.delete("/:id", requireRole("super_admin"), async (req, res) => {
   const [row] = await db.delete(excelImports).where(eq(excelImports.id, req.params.id)).returning();
   if (!row) return res.status(404).json({ message: "Import not found" });
-  fs.unlink(row.filePath, () => {});
   res.json({ ok: true });
 });
 
@@ -83,7 +81,7 @@ router.get("/template", requireEdit("import"), async (_req, res) => {
 router.post("/preview", requireEdit("import"), importUpload.single("file"), async (req, res) => {
   if (!req.file) return res.status(400).json({ message: "A .xlsx file is required" });
 
-  const { headers, rows, mapping } = await parseWorkbook(req.file.path);
+  const { headers, rows, mapping } = await parseWorkbook(req.file.buffer);
   if (headers.length === 0) {
     return res.status(400).json({ message: "The sheet appears to be empty" });
   }
@@ -93,7 +91,7 @@ router.post("/preview", requireEdit("import"), importUpload.single("file"), asyn
     .values({
       uploadedBy: req.user!.id,
       fileName: req.file.originalname,
-      filePath: req.file.path,
+      parsedRows: rows,
       status: "pending",
     })
     .returning();
@@ -184,7 +182,7 @@ router.post("/commit", requireEdit("import"), async (req, res) => {
     return res.status(400).json({ message: "This import has already been processed" });
   }
 
-  const { rows } = await parseWorkbook(importRecord.filePath);
+  const rows = importRecord.parsedRows;
 
   // header -> canonical key, inverted for quick lookup while walking each row
   const headerByCanonicalKey = new Map<string, string>();

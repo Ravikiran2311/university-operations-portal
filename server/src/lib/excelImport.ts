@@ -191,9 +191,9 @@ function selectBestSheetAndHeaderRow(
   return best;
 }
 
-export async function parseWorkbook(filePath: string): Promise<ParsedSheet> {
+export async function parseWorkbook(input: Buffer): Promise<ParsedSheet> {
   const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.readFile(filePath);
+  await workbook.xlsx.load(input as any);
   const selection = selectBestSheetAndHeaderRow(workbook);
   if (!selection) return { headers: [], rows: [], mapping: {} };
   const { worksheet, headerRowIndex } = selection;
@@ -328,9 +328,9 @@ function detectFeeMatrixInGrid(grid: (string | number | null)[][]): FeeMatrixRes
   };
 }
 
-export async function parseFeeMatrix(filePath: string): Promise<FeeMatrixResult> {
+export async function parseFeeMatrix(input: Buffer): Promise<FeeMatrixResult> {
   const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.readFile(filePath);
+  await workbook.xlsx.load(input as any);
 
   for (const worksheet of workbook.worksheets) {
     const result = detectFeeMatrixInGrid(readGrid(worksheet));
