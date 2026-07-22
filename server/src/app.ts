@@ -15,6 +15,7 @@ import userRoutes from "./routes/users.js";
 import settingsRoutes from "./routes/settings.js";
 import importRoutes from "./routes/imports.js";
 import dashboardRoutes from "./routes/dashboard.js";
+import exportRoutes from "./routes/exports.js";
 
 const PgSession = connectPgSimple(session);
 
@@ -64,6 +65,7 @@ export function createApp() {
   app.use("/api/settings", settingsRoutes);
   app.use("/api/imports", importRoutes);
   app.use("/api/dashboard", dashboardRoutes);
+  app.use("/api/exports", exportRoutes);
 
   app.get("/api/health", (_req, res) => res.json({ ok: true }));
 

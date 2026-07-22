@@ -1,17 +1,21 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { Download } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAllBatches } from "@/features/batches";
 import { formatBatchRange } from "@/lib/batchRange";
+import { usePermissions } from "@/hooks/usePermissions";
 
 const ALL_YEARS = "all";
 
 export default function BatchesPage() {
   const { data: batches, isLoading } = useAllBatches();
   const [selectedYear, setSelectedYear] = useState(ALL_YEARS);
+  const { isAdmin } = usePermissions();
 
   const years = useMemo(
     () => [...new Set((batches ?? []).map((b) => b.year))].sort((a, b) => b - a),
@@ -19,6 +23,9 @@ export default function BatchesPage() {
   );
 
   const filtered = selectedYear === ALL_YEARS ? batches : batches?.filter((b) => String(b.year) === selectedYear);
+
+  const exportHref =
+    selectedYear === ALL_YEARS ? "/api/exports/universities" : `/api/exports/universities?year=${selectedYear}`;
 
   return (
     <div className="flex flex-col gap-6">
@@ -31,19 +38,28 @@ export default function BatchesPage() {
               : `Universities onboarded for the ${formatBatchRange(Number(selectedYear))} batch.`}
           </p>
         </div>
-        <Select value={selectedYear} onValueChange={setSelectedYear}>
-          <SelectTrigger className="w-40">
-            <SelectValue placeholder="Batch" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL_YEARS}>All Batches</SelectItem>
-            {years.map((y) => (
-              <SelectItem key={y} value={String(y)}>
-                {formatBatchRange(y)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select value={selectedYear} onValueChange={setSelectedYear}>
+            <SelectTrigger className="w-40">
+              <SelectValue placeholder="Batch" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_YEARS}>All Batches</SelectItem>
+              {years.map((y) => (
+                <SelectItem key={y} value={String(y)}>
+                  {formatBatchRange(y)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {isAdmin && (
+            <a href={exportHref}>
+              <Button variant="outline" size="sm">
+                <Download className="size-3.5" /> Download Backup
+              </Button>
+            </a>
+          )}
+        </div>
       </div>
 
       <Card>

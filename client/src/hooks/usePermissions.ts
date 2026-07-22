@@ -27,5 +27,6 @@ export function usePermissions() {
     role: user?.role ?? null,
     canEdit: (section: EditableSection) => (user ? canEdit(user.role, section) : false),
     isSuperAdmin: user?.role === "super_admin",
+    isAdmin: user?.role === "super_admin" || user?.role === "operations_admin",
   };
 }
